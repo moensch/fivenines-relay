@@ -1,3 +1,4 @@
-/fivenines-relay
-/dist/
 .DS_Store
+/dist/
+/fivenines-relay
+dist/

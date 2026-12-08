@@ -1,0 +1,4 @@
+# Caddy terminates HTTPS (certificates are automatic) and proxies WebSockets as is.
+relay.example.com {
+	reverse_proxy localhost:8080
+}

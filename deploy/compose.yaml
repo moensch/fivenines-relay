@@ -1,0 +1,9 @@
+# docker compose up -d   (put RELAY_SECRET in a .env file next to this one)
+services:
+  relay:
+    image: ghcr.io/moensch/fivenines-relay:latest
+    restart: unless-stopped
+    environment:
+      RELAY_SECRET: ${RELAY_SECRET:?set RELAY_SECRET}
+    ports:
+      - "127.0.0.1:8080:8080"   # only Caddy on this host reaches it

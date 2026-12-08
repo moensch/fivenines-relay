@@ -1,0 +1,8 @@
+# Used by GoReleaser (.goreleaser.yaml): the binary is already built, one per platform in the context.
+# For building from source, use Dockerfile.
+FROM gcr.io/distroless/static-debian12:nonroot
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/fivenines-relay /fivenines-relay
+EXPOSE 8080
+USER nonroot:nonroot
+ENTRYPOINT ["/fivenines-relay"]

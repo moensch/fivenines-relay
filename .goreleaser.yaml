@@ -1,0 +1,52 @@
+# Releases: push a tag vX.Y.Z → .github/workflows/release.yml runs `goreleaser release`.
+# Check locally: goreleaser check && goreleaser release --snapshot --clean
+version: 2
+
+project_name: fivenines-relay
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - main: ./cmd/fivenines-relay
+    binary: fivenines-relay
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Tag }}"]
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [README.md, LICENSE, deploy/*]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^Merge "]
+
+# One multi-arch image (manifest list) per tag, built with buildx from the binaries above.
+dockers_v2:
+  - dockerfile: Dockerfile.release
+    images: [ghcr.io/moensch/fivenines-relay]
+    tags:
+      - "{{ .Tag }}"
+      - "{{ .Major }}.{{ .Minor }}"
+      - latest
+    platforms: [linux/amd64, linux/arm64]
+    labels:
+      org.opencontainers.image.source: https://github.com/moensch/fivenines-relay
+      org.opencontainers.image.description: Internet relay for the Five Nines party game
+      org.opencontainers.image.licenses: Unlicense
+      org.opencontainers.image.version: "{{ .Tag }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+
+release:
+  github:
+    owner: moensch
+    name: fivenines-relay
