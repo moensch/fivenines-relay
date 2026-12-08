@@ -26,9 +26,7 @@ checksum:
   name_template: checksums.txt
 
 changelog:
-  sort: asc
-  filters:
-    exclude: ["^Merge "]
+  use: github-native # GitHub's own notes: PR titles, authors, links, "Full Changelog" compare link
 
 # One multi-arch image (manifest list) per tag, built with buildx from the binaries above.
 dockers_v2:
@@ -50,3 +48,11 @@ release:
   github:
     owner: moensch
     name: fivenines-relay
+  footer: |
+    ## Docker
+
+    Multi-arch (linux/amd64, linux/arm64):
+
+    ```sh
+    docker pull ghcr.io/moensch/fivenines-relay:{{ .Tag }}
+    ```
