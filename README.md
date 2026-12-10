@@ -50,7 +50,7 @@ docker run -d --restart unless-stopped -p 127.0.0.1:8080:8080 -e RELAY_SECRET=ch
 ```
 
 Images are multi-arch (linux/amd64, linux/arm64), tagged `vX.Y.Z`, `X.Y` and `latest`.
-Without Docker, download a binary (linux/darwin, amd64/arm64) from
+Without Docker, download a binary (linux/darwin, amd64/arm64, plus linux/mipsle for routers) from
 [Releases](https://github.com/moensch/fivenines-relay/releases) and run it. Or build it yourself:
 `docker build -t fivenines-relay .` or `CGO_ENABLED=0 go build ./cmd/fivenines-relay`.
 
@@ -58,6 +58,11 @@ Without Docker, download a binary (linux/darwin, amd64/arm64) from
 `deploy/compose.yaml` does the same with Docker Compose.
 
 Then set the relay URL (`wss://relay.example.com/ws`) and the secret in the app.
+
+### On a travel router
+
+No internet needed: run the relay on an OpenWrt router and play over its WiFi. See
+[docs/openwrt.md](docs/openwrt.md) (binary, SSH quirks, autostart at boot).
 
 ## Releasing
 
