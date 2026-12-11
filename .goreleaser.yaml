@@ -9,18 +9,29 @@ before:
     - go mod tidy
 
 builds:
-  - main: ./cmd/fivenines-relay
+  - id: fivenines-relay
+    main: ./cmd/fivenines-relay
     binary: fivenines-relay
     env: [CGO_ENABLED=0]
     goos: [linux, darwin]
     goarch: [amd64, arm64]
     flags: [-trimpath]
     ldflags: ["-s -w -X main.version={{ .Tag }}"]
+  # OpenWrt routers with little-endian MIPS chips (docs/openwrt.md). Softfloat: many have no FPU.
+  - id: openwrt-mipsle
+    main: ./cmd/fivenines-relay
+    binary: fivenines-relay
+    env: [CGO_ENABLED=0]
+    goos: [linux]
+    goarch: [mipsle]
+    gomips: [softfloat]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Tag }}"]
 
 archives:
   - formats: [tar.gz]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
-    files: [README.md, LICENSE, deploy/*]
+    files: [README.md, LICENSE, deploy/*, docs/*]
 
 checksum:
   name_template: checksums.txt
@@ -30,7 +41,8 @@ changelog:
 
 # One multi-arch image (manifest list) per tag, built with buildx from the binaries above.
 dockers_v2:
-  - dockerfile: Dockerfile.release
+  - ids: [fivenines-relay]
+    dockerfile: Dockerfile.release
     images: [ghcr.io/moensch/fivenines-relay]
     tags:
       - "{{ .Tag }}"
@@ -56,3 +68,7 @@ release:
     ```sh
     docker pull ghcr.io/moensch/fivenines-relay:{{ .Tag }}
     ```
+
+    ## OpenWrt routers
+
+    `linux_mipsle` is for little-endian MIPS routers (softfloat). Setup: [docs/openwrt.md](https://github.com/moensch/fivenines-relay/blob/{{ .Tag }}/docs/openwrt.md).
