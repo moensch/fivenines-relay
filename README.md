@@ -61,8 +61,14 @@ Then set the relay URL (`wss://relay.example.com/ws`) and the secret in the app.
 
 ### On a travel router
 
-No internet needed: run the relay on an OpenWrt router and play over its WiFi. See
-[docs/openwrt.md](docs/openwrt.md) (binary, SSH quirks, autostart at boot).
+No internet needed: run the game host on an OpenWrt router and play over its Wi-Fi.
+`deploy/openwrt/install.sh root@router` installs it in one go: the host, autostart, and optionally the
+Bluetooth LE join service. See [docs/openwrt.md](docs/openwrt.md) (little MIPS routers run the plain relay).
+
+### Bluetooth LE join
+
+`cmd/fivenines-ble` makes a router or Linux box with a Bluetooth adapter advertise itself, so phones in range
+join without a QR code. See [docs/ble.md](docs/ble.md).
 
 ## Releasing
 
