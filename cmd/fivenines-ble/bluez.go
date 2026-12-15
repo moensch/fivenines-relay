@@ -45,6 +45,10 @@ type peripheral struct {
 	released chan struct{}
 	// bluezGone fires when bluetoothd leaves the bus: everything registered with it is lost.
 	bluezGone chan struct{}
+	// disconnected fires when a phone is done with us (it read the record, or BlueZ says it disconnected): with some
+	// controllers the advertising set ends when a phone connects and BlueZ doesn't start it again (kernel log:
+	// "Unexpected advertising set terminated event").
+	disconnected chan struct{}
 
 	wasPowered bool
 	appUp      bool
@@ -53,12 +57,13 @@ type peripheral struct {
 
 func newPeripheral(conn *dbus.Conn, adapterPath dbus.ObjectPath, name string, src *source) *peripheral {
 	return &peripheral{
-		conn:      conn,
-		adapter:   conn.Object(bluezName, adapterPath),
-		name:      name,
-		src:       src,
-		released:  make(chan struct{}, 1),
-		bluezGone: make(chan struct{}, 1),
+		conn:         conn,
+		adapter:      conn.Object(bluezName, adapterPath),
+		name:         name,
+		src:          src,
+		released:     make(chan struct{}, 1),
+		bluezGone:    make(chan struct{}, 1),
+		disconnected: make(chan struct{}, 1),
 	}
 }
 
@@ -167,20 +172,39 @@ func (p *peripheral) watchBluez() error {
 	); err != nil {
 		return err
 	}
-	signals := make(chan *dbus.Signal, 8)
+	if err := p.conn.AddMatchSignal(
+		dbus.WithMatchSender(bluezName),
+		dbus.WithMatchInterface("org.freedesktop.DBus.Properties"),
+		dbus.WithMatchMember("PropertiesChanged"),
+		dbus.WithMatchOption("arg0", "org.bluez.Device1"),
+	); err != nil {
+		return err
+	}
+	signals := make(chan *dbus.Signal, 16)
 	p.conn.Signal(signals)
 	go func() {
 		for s := range signals {
-			if s.Name != "org.freedesktop.DBus.NameOwnerChanged" || len(s.Body) < 3 {
-				continue
-			}
-			select {
-			case p.bluezGone <- struct{}{}:
-			default:
+			switch {
+			case s.Name == "org.freedesktop.DBus.NameOwnerChanged" && len(s.Body) >= 3:
+				notify(p.bluezGone)
+			case s.Name == "org.freedesktop.DBus.Properties.PropertiesChanged" && len(s.Body) >= 2:
+				changed, _ := s.Body[1].(map[string]dbus.Variant)
+				if c, ok := changed["Connected"]; ok {
+					if connected, _ := c.Value().(bool); !connected {
+						notify(p.disconnected)
+					}
+				}
 			}
 		}
 	}()
 	return nil
+}
+
+func notify(c chan struct{}) {
+	select {
+	case c <- struct{}{}:
+	default:
+	}
 }
 
 // ---- exported D-Bus objects ----
@@ -229,7 +253,7 @@ func (p *peripheral) export() error {
 	}); err != nil {
 		return err
 	}
-	if err := exportProps(p.conn, charPath, ifaceChar, &characteristic{src: p.src}, []prop1{
+	if err := exportProps(p.conn, charPath, ifaceChar, &characteristic{src: p.src, readDone: p.disconnected}, []prop1{
 		{"UUID", "s", joinInfoUUID},
 		{"Service", "o", servicePath},
 		{"Flags", "as", []string{"read"}},
@@ -263,7 +287,12 @@ func (objectManager) GetManagedObjects() (map[dbus.ObjectPath]map[string]map[str
 }
 
 // characteristic answers each read with a fresh join record.
-type characteristic struct{ src *source }
+type characteristic struct {
+	src *source
+	// readDone is told after every read: the phone disconnects right after, and its connection may have ended our
+	// advertising set (see peripheral.disconnected). BlueZ has no device object for these phones, so no signal says so.
+	readDone chan struct{}
+}
 
 func (c *characteristic) ReadValue(options map[string]dbus.Variant) ([]byte, *dbus.Error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -281,6 +310,7 @@ func (c *characteristic) ReadValue(options map[string]dbus.Variant) ([]byte, *db
 		return nil, dbus.NewError("org.bluez.Error.InvalidOffset", []any{"offset past the end"})
 	}
 	slog.Info("join record read", "bytes", len(value))
+	notify(c.readDone)
 	return value[offset:], nil
 }
 
