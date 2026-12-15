@@ -1,5 +1,5 @@
 #!/bin/sh /etc/rc.common
-# procd service for the Five Nines relay. Install as /etc/init.d/fivenines-relay.
+# procd service for the plain relay (fivenines-relay) on routers too small for the host (MIPS). docs/openwrt.md
 START=99
 STOP=10
 USE_PROCD=1

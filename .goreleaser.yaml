@@ -28,10 +28,29 @@ builds:
     flags: [-trimpath]
     ldflags: ["-s -w -X main.version={{ .Tag }}"]
 
+  # Bluetooth LE join advertiser (docs/ble.md): same platforms as the routers that run the host.
+  - id: fivenines-ble
+    main: ./cmd/fivenines-ble
+    binary: fivenines-ble
+    env: [CGO_ENABLED=0]
+    goos: [linux]
+    goarch: [amd64, arm64, mipsle]
+    gomips: [softfloat]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Tag }}"]
+
 archives:
-  - formats: [tar.gz]
+  - id: fivenines-relay
+    ids: [fivenines-relay, openwrt-mipsle]
+    formats: [tar.gz]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
-    files: [README.md, LICENSE, deploy/*, docs/*]
+    files: [README.md, LICENSE, deploy/**/*, docs/*]
+  # The Bluetooth LE advertiser on its own (deploy/openwrt/install.sh and deploy/ubuntu/install.sh download it).
+  - id: fivenines-ble
+    ids: [fivenines-ble]
+    formats: [tar.gz]
+    name_template: "fivenines-ble_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, docs/ble.md]
 
 checksum:
   name_template: checksums.txt

@@ -28,6 +28,11 @@ jobs:
         run: CGO_ENABLED=0 go build -trimpath -o fivenines-relay ./cmd/fivenines-relay
       - name: build for OpenWrt routers (linux/mipsle, softfloat)
         run: CGO_ENABLED=0 GOOS=linux GOARCH=mipsle GOMIPS=softfloat go build -trimpath -o /dev/null ./cmd/fivenines-relay
+      - name: build fivenines-ble (linux, arm64)
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o /dev/null ./cmd/fivenines-ble
+      - name: shell scripts parse (busybox ash + sh)
+        run: |
+          for f in deploy/openwrt/*.init deploy/openwrt/install.sh deploy/ubuntu/install.sh deploy/fetch.sh; do sh -n "$f"; done
 
   docker:
     runs-on: ubuntu-latest
