@@ -24,8 +24,9 @@ builds the Go ones from a checkout instead. Run it again to upgrade: `/etc/defau
 `amd64` and `arm64` only. The services run as `fivenines`, not root; BlueZ's D-Bus policy lets the
 `bluetooth` group in, which is why the user is in it.
 
-**Settings:** `/etc/default/fivenines` (code, port, advertised address, admin token, Wi-Fi handed out by BLE,
-relay port and secret). After a change: `sudo systemctl restart fivenines-host fivenines-ble fivenines-relay`.
+**Settings:** `/etc/default/fivenines` (host options incl. code and admin token, port, advertised address, Wi-Fi handed
+out by BLE, relay port and secret). For a public host (rooms on demand, no fixed code) put `--public` in
+`FIVENINES_HOST_ARGS` instead of `--code …`; Bluetooth then hands out the server without an incident. After a change: `sudo systemctl restart fivenines-host fivenines-ble fivenines-relay`.
 **Logs:** `journalctl -u 'fivenines-*' -f`. Game logs: `/var/log/fivenines`.
 
 ## Bluetooth

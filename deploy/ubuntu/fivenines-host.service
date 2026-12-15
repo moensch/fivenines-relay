@@ -7,7 +7,7 @@ Wants=network-online.target
 [Service]
 User=fivenines
 EnvironmentFile=/etc/default/fivenines
-ExecStart=/usr/local/bin/fivenines-host --code ${FIVENINES_CODE} --log-dir /var/log/fivenines $FIVENINES_HOST_ARGS
+ExecStart=/usr/local/bin/fivenines-host --log-dir /var/log/fivenines $FIVENINES_HOST_ARGS
 LogsDirectory=fivenines
 Restart=always
 RestartSec=5

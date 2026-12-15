@@ -126,10 +126,9 @@ if [ "$FORCE_CONFIG" = 1 ] || ! r '[ -f /etc/default/fivenines ]'; then
 	case "$ADVERTISE" in *://* | *:*) ;; *) ADVERTISE=$ADVERTISE:8765 ;; esac # the host's default port
 	case "$ADVERTISE" in *://*) RELAY_URL=$ADVERTISE ;; *) RELAY_URL=ws://$ADVERTISE ;; esac
 	TOKEN=$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 12 || true)
-	sed -e "s|^FIVENINES_CODE=.*|FIVENINES_CODE=$CODE|" \
-		-e "s|^FIVENINES_ADVERTISE=.*|FIVENINES_ADVERTISE=$ADVERTISE|" \
+	sed -e "s|^FIVENINES_ADVERTISE=.*|FIVENINES_ADVERTISE=$ADVERTISE|" \
 		-e "s|^FIVENINES_RELAY=.*|FIVENINES_RELAY=$RELAY_URL|" \
-		-e "s|^FIVENINES_HOST_ARGS=.*|FIVENINES_HOST_ARGS=\"--admin-token $TOKEN\"|" "$HERE/fivenines.env" |
+		-e "s|^FIVENINES_HOST_ARGS=.*|FIVENINES_HOST_ARGS=\"--code $CODE --admin-token $TOKEN\"|" "$HERE/fivenines.env" |
 		put /dev/stdin /etc/default/fivenines 640
 	r "$SUDO chgrp fivenines /etc/default/fivenines"
 else
