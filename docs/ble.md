@@ -24,9 +24,10 @@ phone ──GATT read──▶ fivenines-ble ──GET /healthz──▶ fivenin
 The fields are those of a [`fivenines://` join link](https://github.com/moensch/fivenines/blob/main/docs/join-links.md);
 the app builds a link from the record and goes on like after a QR scan.
 
-- **The app looks for the service UUID**, not the name. The name (`FiveNines-<last 4 hex of the adapter
-  address>`, or `ble_name`) is only a label, so two routers in one room can be told apart. It rides in the scan
-  response and may be missing.
+- **The app looks for the service UUID**, not the name. The name (`FN-<last 4 hex of the adapter
+  address>`, or `ble_name`) is only a label, so two routers in one room can be told apart. Keep it short (8
+  characters or fewer): the advertisement is 31 bytes, the 128-bit UUID and flags take 21, and BlueZ older than
+  about 5.7x (Ubuntu 22.04) has no scan response for the name, so a longer name is silently dropped.
 - **The code is read at every read.** `fivenines-ble` asks the host (`GET /healthz`, first incident) when a phone
   reads, so a new incident code shows up with no restart. If the host doesn't answer, it serves the last code it
   saw; with no code at all the read fails. `-code` pins one instead.
@@ -46,7 +47,7 @@ FIVENINES_WPW=secret fivenines-ble ...     # the password: env, not a flag (flag
 | `-code` | `FIVENINES_CODE` | *(from host)* | pin the code |
 | `-relay` | `FIVENINES_RELAY` | **required** | where phones connect |
 | `-wifi` / | `FIVENINES_WIFI` / `FIVENINES_WPW` | | Wi-Fi handed to phones |
-| `-name` | `FIVENINES_BLE_NAME` | `FiveNines-<addr>` | BLE name |
+| `-name` | `FIVENINES_BLE_NAME` | `FN-<addr>` | BLE name (8 characters or fewer) |
 | `-adapter` | `FIVENINES_BLE_ADAPTER` | `hci0` | BlueZ adapter |
 | `-refresh` | | `0` | also re-register the advertisement this often |
 

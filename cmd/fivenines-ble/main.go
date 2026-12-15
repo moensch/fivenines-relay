@@ -32,7 +32,7 @@ func main() {
 		relay   = flag.String("relay", env("FIVENINES_RELAY", ""), "where phones connect, e.g. ws://192.168.1.1:8765 (env FIVENINES_RELAY)")
 		wifi    = flag.String("wifi", env("FIVENINES_WIFI", ""), "Wi-Fi name phones join first (env FIVENINES_WIFI)")
 		wpw     = flag.String("wpw", "", "Wi-Fi password; prefer env FIVENINES_WPW, flags show up in ps")
-		name    = flag.String("name", env("FIVENINES_BLE_NAME", ""), "BLE name (env FIVENINES_BLE_NAME; default FiveNines-<last 4 hex of the adapter address>)")
+		name    = flag.String("name", env("FIVENINES_BLE_NAME", ""), "BLE name (env FIVENINES_BLE_NAME; default FN-<last 4 hex of the adapter address>, short on purpose: see docs/ble.md)")
 		adapter = flag.String("adapter", env("FIVENINES_BLE_ADAPTER", "hci0"), "BlueZ adapter (env FIVENINES_BLE_ADAPTER)")
 		refresh = flag.Duration("refresh", 0, "also re-register the advertisement this often (0 = only when BlueZ drops it)")
 		debug   = flag.Bool("debug", os.Getenv("FIVENINES_DEBUG") != "", "debug logs")
@@ -73,7 +73,7 @@ func main() {
 		if err != nil {
 			fatal(fmt.Sprintf("adapter %s: %v (is bluetoothd running and a Bluetooth USB adapter plugged in?)", *adapter, err))
 		}
-		p.name = "FiveNines-" + strings.ToUpper(strings.ReplaceAll(addr, ":", ""))[max(0, len(strings.ReplaceAll(addr, ":", ""))-4):]
+		p.name = "FN-" + strings.ToUpper(strings.ReplaceAll(addr, ":", ""))[max(0, len(strings.ReplaceAll(addr, ":", ""))-4):]
 	}
 	if err := p.watchBluez(); err != nil {
 		fatal("watch bluetoothd: " + err.Error())

@@ -225,7 +225,6 @@ func (p *peripheral) export() error {
 		{"Type", "s", "peripheral"},
 		{"ServiceUUIDs", "as", []string{serviceUUID}},
 		{"LocalName", "s", p.name},
-		{"Includes", "as", []string{"tx-power"}},
 		{"Discoverable", "b", true},
 	})
 }
