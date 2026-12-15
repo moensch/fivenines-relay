@@ -105,6 +105,12 @@ func main() {
 			slog.Error("bluetoothd went away, exiting")
 			p.stop()
 			os.Exit(1)
+		case <-p.disconnected:
+			time.Sleep(time.Second) // let the phone hang up first
+			slog.Info("a phone is done, advertising again")
+			if err := p.advertise(); err != nil {
+				slog.Error("re-advertise", "err", err)
+			}
 		case <-p.released:
 			slog.Info("BlueZ dropped the advertisement, registering it again")
 			time.Sleep(time.Second)
