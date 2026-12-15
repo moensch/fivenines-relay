@@ -80,38 +80,15 @@ if r 'command -v apk >/dev/null'; then PKG=apk; else PKG=opkg; fi
 
 # ---- binaries ----
 
-latest_tag() { # latest_tag PREFIX → newest release tag starting with PREFIX
-	curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=50" |
-		grep -o '"tag_name": *"[^"]*"' | sed 's/.*"\(.*\)"/\1/' | grep "^$1" | head -1
-}
-
-if [ -z "$HOST_BINARY" ]; then
-	[ -n "$HOST_VERSION" ] || HOST_VERSION=$(latest_tag host-v)
-	[ -n "$HOST_VERSION" ] || die "no host release found; pass --host-binary"
-	say "Downloading fivenines-host $HOST_VERSION ($ARCH)"
-	base="https://github.com/$REPO/releases/download/$HOST_VERSION"
-	curl -fsSL -o "$TMP/fivenines-host" "$base/fivenines-host-linux-$ARCH"
-	curl -fsSL -o "$TMP/SHA256SUMS" "$base/SHA256SUMS"
-	want=$(grep " \*\?fivenines-host-linux-$ARCH\$" "$TMP/SHA256SUMS" | cut -d' ' -f1)
-	got=$(shasum -a 256 "$TMP/fivenines-host" 2>/dev/null || sha256sum "$TMP/fivenines-host")
-	[ "${got%% *}" = "$want" ] || die "checksum mismatch for the host binary"
-	HOST_BINARY=$TMP/fivenines-host
-fi
-
+# shellcheck source=../fetch.sh
+. "$HERE/../fetch.sh"
+[ -n "$HOST_BINARY" ] || HOST_BINARY=$(fetch_host "$ARCH" "$HOST_VERSION")
 if [ "$BLE" = 1 ] && [ -z "$BLE_BINARY" ]; then
 	if [ "$BUILD_BLE" = 1 ]; then
-		say "Building fivenines-ble ($ARCH)"
-		(cd "$HERE/../.." && CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH go build -trimpath -ldflags "-s -w" -o "$TMP/fivenines-ble" ./cmd/fivenines-ble)
+		BLE_BINARY=$(build_go fivenines-ble "$ARCH")
 	else
-		[ -n "$BLE_VERSION" ] || BLE_VERSION=$(latest_tag v)
-		[ -n "$BLE_VERSION" ] || die "no release found; pass --ble-binary or --build-ble"
-		say "Downloading fivenines-ble $BLE_VERSION ($ARCH)"
-		archive="fivenines-relay_${BLE_VERSION#v}_linux_$ARCH.tar.gz"
-		curl -fsSL -o "$TMP/ble.tar.gz" "https://github.com/$REPO/releases/download/$BLE_VERSION/$archive" ||
-			die "can't download $archive; this release may predate fivenines-ble (try --build-ble)"
-		tar -xzf "$TMP/ble.tar.gz" -C "$TMP" fivenines-ble || die "$archive has no fivenines-ble (try --build-ble)"
+		BLE_BINARY=$(fetch_go fivenines-ble "$ARCH" "$BLE_VERSION")
 	fi
-	BLE_BINARY=$TMP/fivenines-ble
 fi
 
 # ---- Bluetooth packages ----

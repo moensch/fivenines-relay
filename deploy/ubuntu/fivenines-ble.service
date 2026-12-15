@@ -1,0 +1,22 @@
+[Unit]
+Description=Five Nines Bluetooth LE join advertiser
+Documentation=https://github.com/moensch/fivenines-relay/blob/main/docs/ble.md
+After=bluetooth.service fivenines-host.service
+Requires=bluetooth.service
+
+[Service]
+# BlueZ's D-Bus policy lets the group "bluetooth" use it, so this doesn't need root.
+User=fivenines
+SupplementaryGroups=bluetooth
+EnvironmentFile=/etc/default/fivenines
+ExecStart=/usr/local/bin/fivenines-ble -host http://127.0.0.1:${FIVENINES_PORT}
+# The adapter may be plugged in later, or bluetoothd restarted: try again.
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

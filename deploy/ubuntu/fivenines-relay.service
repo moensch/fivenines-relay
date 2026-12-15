@@ -1,0 +1,19 @@
+[Unit]
+Description=Five Nines relay (internet play)
+Documentation=https://github.com/moensch/fivenines-relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=fivenines
+EnvironmentFile=/etc/default/fivenines
+ExecStart=/usr/local/bin/fivenines-relay
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

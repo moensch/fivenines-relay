@@ -64,6 +64,8 @@ Then set the relay URL (`wss://relay.example.com/ws`) and the secret in the app.
 No internet needed: run the game host on an OpenWrt router and play over its Wi-Fi.
 `deploy/openwrt/install.sh root@router` installs it in one go: the host, autostart, and optionally the
 Bluetooth LE join service. See [docs/openwrt.md](docs/openwrt.md) (little MIPS routers run the plain relay).
+On Ubuntu/Debian: `deploy/ubuntu/install.sh root@machine` (systemd units for the host, BLE and relay;
+[docs/ubuntu.md](docs/ubuntu.md)). Relay port on both: 9999.
 
 ### Bluetooth LE join
 
