@@ -82,7 +82,6 @@ func TestHostGoneKeepsLastCode(t *testing.T) {
 func TestNoCodeIsAnError(t *testing.T) {
 	var status atomic.Int32
 	for name, body := range map[string]string{
-		"public host":   `{"public":true,"incidents":[]}`,
 		"no incidents":  `{"incidents":[]}`,
 		"empty code":    `{"incidents":[{"code":""}]}`,
 		"not json":      `nope`,
@@ -103,5 +102,18 @@ func TestRecordTooLong(t *testing.T) {
 	s := newSource(joinInfo{Code: "INC-1", Relay: "ws://r", WPW: strings.Repeat("x", maxRecord)}, "")
 	if _, err := s.record(context.Background()); err == nil {
 		t.Fatal("want an error for a record over the GATT limit")
+	}
+}
+
+func TestPublicHostHasNoCode(t *testing.T) {
+	var status atomic.Int32
+	srv := fakeHost(t, `{"public":true,"host":true,"incidents":[]}`, &status)
+	s := newSource(joinInfo{Relay: "ws://r", WiFi: "fn"}, srv.URL)
+	b, err := s.record(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := decode(t, b); got.Code != "" || got.Relay != "ws://r" || got.WiFi != "fn" {
+		t.Fatalf("got %s", b)
 	}
 }

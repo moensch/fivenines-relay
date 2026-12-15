@@ -24,7 +24,8 @@ type joinInfo struct {
 
 // source builds the join record. The code comes from the host on this machine (GET /healthz) every time a
 // phone reads, so a new incident code shows up without restarting anything. If the host doesn't answer, the
-// last code it gave is used; -code pins one.
+// last code it gave is used; -code pins one. A public host (--public: rooms on demand) has no code to give: its
+// record has an empty code, which a join link calls setup-only (add the server, pick Host or Join in the app).
 type source struct {
 	fixed   joinInfo // relay, wifi, wpw (and code when pinned)
 	hostURL string   // e.g. http://127.0.0.1:8765; empty = only the pinned code
@@ -90,6 +91,7 @@ func (s *source) fetchCode(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("host: %s", resp.Status)
 	}
 	var h struct {
+		Public    bool `json:"public"`
 		Incidents []struct {
 			Code string `json:"code"`
 		} `json:"incidents"`
@@ -97,8 +99,10 @@ func (s *source) fetchCode(ctx context.Context) (string, error) {
 	if err := json.NewDecoder(http.MaxBytesReader(nil, resp.Body, 1<<16)).Decode(&h); err != nil {
 		return "", fmt.Errorf("host /healthz: %w", err)
 	}
+	if h.Public {
+		return "", nil
+	}
 	if len(h.Incidents) == 0 || h.Incidents[0].Code == "" {
-		// A public host lists no codes, a host with no open incident has none.
 		return "", errors.New("host has no incident to join")
 	}
 	return h.Incidents[0].Code, nil

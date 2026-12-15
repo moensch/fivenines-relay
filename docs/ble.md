@@ -31,6 +31,9 @@ the app builds a link from the record and goes on like after a QR scan.
 - **The code is read at every read.** `fivenines-ble` asks the host (`GET /healthz`, first incident) when a phone
   reads, so a new incident code shows up with no restart. If the host doesn't answer, it serves the last code it
   saw; with no code at all the read fails. `-code` pins one instead.
+- **A public host** (`fivenines-host --public`, rooms on demand) has no code to give, so its record has an empty
+  `code`: like a join link without one, it only adds the server (and joins the Wi-Fi); the person hosts or joins
+  from the start screen.
 - **Not private.** Anyone in Bluetooth range can read the Wi-Fi password. That is the point (no typing), and fine
   for a party router with a throwaway password. Don't point it at a Wi-Fi you care about.
 
