@@ -106,6 +106,9 @@ if [ "$BLE" = 1 ]; then
 		r "opkg update >/dev/null && opkg install bluez-daemon bluez-utils kmod-bluetooth kmod-btusb $FIRMWARE"
 	fi
 	[ -n "$FIRMWARE" ] || echo "    no known adapter found on USB: plug it in, or pass --firmware PKG for its firmware"
+	# bluetoothd's Battery plugin reads the connecting phone's Battery service, an iPhone answers "insufficient
+	# authentication", and BlueZ then drops the phone (docs/ble.md). Run it without that plugin.
+	r "grep -q -- '-P battery' /etc/init.d/bluetoothd || sed -i 's|\"\$PROG\" -n|\"\$PROG\" -n -P battery|' /etc/init.d/bluetoothd"
 	r 'modprobe btusb 2>/dev/null; /etc/init.d/bluetoothd enable; /etc/init.d/bluetoothd restart' || true
 fi
 

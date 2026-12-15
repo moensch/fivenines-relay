@@ -72,6 +72,20 @@ func (p *peripheral) adapterAddress() (string, error) {
 	return s, nil
 }
 
+// nameAdapter gives an adapter that still has BlueZ's default name ("BlueZ 5.83") the BLE name, because iOS shows
+// the device's own name (GAP) in preference to the advertised one. A name somebody set (a hostname) stays.
+func (p *peripheral) nameAdapter() {
+	var v dbus.Variant
+	if err := p.adapter.Call("org.freedesktop.DBus.Properties.Get", 0, ifaceAdapter, "Alias").Store(&v); err != nil {
+		return
+	}
+	if alias, _ := v.Value().(string); strings.HasPrefix(alias, "BlueZ") {
+		if err := p.adapter.Call("org.freedesktop.DBus.Properties.Set", 0, ifaceAdapter, "Alias", dbus.MakeVariant(p.name)).Err; err != nil {
+			slog.Warn("set adapter name", "err", err)
+		}
+	}
+}
+
 // start powers the adapter on if needed, exports the objects and registers the service and the advertisement.
 func (p *peripheral) start() error {
 	var v dbus.Variant
@@ -84,6 +98,7 @@ func (p *peripheral) start() error {
 			return fmt.Errorf("power on adapter: %w", err)
 		}
 	}
+	p.nameAdapter()
 	if err := p.export(); err != nil {
 		p.stop()
 		return err

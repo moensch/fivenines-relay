@@ -97,7 +97,16 @@ RELAY_BINARY=""
 if [ "$BLE" = 1 ]; then
 	say "Installing bluez"
 	r "$SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y bluez >/dev/null"
-	r "$SUDO systemctl enable --now bluetooth"
+	# bluetoothd's Battery plugin reads the connecting phone's Battery service, an iPhone answers "insufficient
+	# authentication", and BlueZ then drops the phone (docs/ble.md). Run it without that plugin.
+	bluetoothd=$(r 'ls /usr/libexec/bluetooth/bluetoothd /usr/lib/bluetooth/bluetoothd 2>/dev/null | head -1')
+	[ -z "$bluetoothd" ] || { r "$SUDO mkdir -p /etc/systemd/system/bluetooth.service.d"; put /dev/stdin /etc/systemd/system/bluetooth.service.d/fivenines.conf 644 <<DROPIN
+[Service]
+ExecStart=
+ExecStart=$bluetoothd --noplugin=battery
+DROPIN
+	}
+	r "$SUDO systemctl daemon-reload && $SUDO systemctl enable bluetooth && $SUDO systemctl restart bluetooth"
 fi
 r "id fivenines >/dev/null 2>&1 || $SUDO useradd --system --no-create-home --shell /usr/sbin/nologin fivenines"
 [ "$BLE" = 0 ] || r "$SUDO usermod -aG bluetooth fivenines"
