@@ -24,6 +24,9 @@ phone ──GATT read──▶ fivenines-ble ──GET /healthz──▶ fivenin
 The fields are those of a [`fivenines://` join link](https://github.com/moensch/fivenines/blob/main/docs/join-links.md);
 the app builds a link from the record and goes on like after a QR scan.
 
+The beacon advertises the Five Nines service UUID and its record has no `gameName`, which means `fivenines`: an app of
+another game ignores it. A router for another game would need its own UUID and a `gameName` in the record.
+
 - **The app looks for the service UUID**, not the name. The name (`FN-<last 4 hex of the adapter
   address>`, or `ble_name`) is only a label, so two routers in one room can be told apart. Keep it short (8
   characters or fewer): the advertisement is 31 bytes, the 128-bit UUID and flags take 21, and BlueZ older than

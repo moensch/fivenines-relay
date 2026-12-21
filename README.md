@@ -8,6 +8,9 @@ messages between the phones in a room. It knows no game rules: the host phone is
 exists once, in the app, and is the same for nearby and internet play. Run your own relay and point the app
 at it.
 
+One relay serves every game built on this engine (Five Nines, the farm, …): rooms are keyed by code alone and frames are
+forwarded unread. The phones keep games apart (a phone of another game is refused by the host, not by the relay).
+
 ## Run it
 
 ```sh
